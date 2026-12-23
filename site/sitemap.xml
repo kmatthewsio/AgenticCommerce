@@ -4,13 +4,31 @@
     <loc>https://www.agentrails.io/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-02-23</lastmod>
+    <lastmod>2026-06-15</lastmod>
   </url>
   <url>
     <loc>https://www.agentrails.io/demo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <lastmod>2026-02-28</lastmod>
+    <lastmod>2026-06-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/docs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <lastmod>2026-06-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/enterprise</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-06-15</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-06-15</lastmod>
   </url>
   <url>
     <loc>https://www.agentrails.io/blog/fast-brain-slow-money</loc>
@@ -23,36 +41,6 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <lastmod>2026-02-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.agentrails.io/docs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-    <lastmod>2026-02-23</lastmod>
-  </url>
-  <url>
-    <loc>https://www.agentrails.io/enterprise</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-02-14</lastmod>
-  </url>
-  <url>
-    <loc>https://www.agentrails.io/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <lastmod>2026-02-24</lastmod>
-  </url>
-  <url>
-    <loc>https://www.agentrails.io/terms</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-    <lastmod>2026-02-24</lastmod>
-  </url>
-  <url>
-    <loc>https://www.agentrails.io/blog</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-02-24</lastmod>
   </url>
   <url>
     <loc>https://www.agentrails.io/blog/zero-trust-for-ai-agents</loc>
@@ -143,5 +131,17 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <lastmod>2026-01-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <lastmod>2026-02-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <lastmod>2026-02-24</lastmod>
   </url>
 </urlset>
