@@ -392,3 +392,69 @@ public static class X402Assets
 }
 
 #endregion
+
+#region Sign Endpoint Models
+
+/// <summary>
+/// Request to sign a payment for x402
+/// </summary>
+public class X402SignRequest
+{
+    /// <summary>
+    /// Resource URL that requires payment
+    /// </summary>
+    public string? Resource { get; set; }
+
+    /// <summary>
+    /// Payment amount in smallest unit (e.g., 10000 = $0.01 USDC)
+    /// </summary>
+    public string Amount { get; set; } = "0";
+
+    /// <summary>
+    /// Recipient wallet address (0x...)
+    /// </summary>
+    public string Recipient { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Network identifier in CAIP-2 format (e.g., eip155:5042002)
+    /// </summary>
+    public string Network { get; set; } = X402Networks.ArcTestnet;
+
+    /// <summary>
+    /// Asset contract address (optional, defaults to USDC for the network)
+    /// </summary>
+    public string? Asset { get; set; }
+}
+
+/// <summary>
+/// Response from sign endpoint
+/// </summary>
+public class X402SignResponse
+{
+    /// <summary>
+    /// Whether signing was successful
+    /// </summary>
+    public bool Success { get; set; }
+
+    /// <summary>
+    /// Signed payment payload ready to use in X-PAYMENT header
+    /// </summary>
+    public X402PaymentPayload? PaymentPayload { get; set; }
+
+    /// <summary>
+    /// Payment requirements that match the payload
+    /// </summary>
+    public X402PaymentRequirement? PaymentRequirements { get; set; }
+
+    /// <summary>
+    /// When the signed payment expires
+    /// </summary>
+    public DateTime ExpiresAt { get; set; }
+
+    /// <summary>
+    /// Error message if signing failed
+    /// </summary>
+    public string? ErrorMessage { get; set; }
+}
+
+#endregion

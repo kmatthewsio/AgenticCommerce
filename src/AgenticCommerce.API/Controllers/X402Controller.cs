@@ -1,7 +1,9 @@
 using System.Numerics;
+using System.Security.Cryptography;
 using AgenticCommerce.Core.Interfaces;
 using AgenticCommerce.Core.Models;
 using AgenticCommerce.Infrastructure.Data;
+using AgenticCommerce.Infrastructure.Payments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,15 +27,18 @@ public class X402Controller : ControllerBase
     private readonly IX402Service _x402Service;
     private readonly AgenticCommerceDbContext _dbContext;
     private readonly ILogger<X402Controller> _logger;
+    private readonly IEip3009Signer _signer;
 
     public X402Controller(
         IX402Service x402Service,
         AgenticCommerceDbContext dbContext,
-        ILogger<X402Controller> logger)
+        ILogger<X402Controller> logger,
+        IEip3009Signer signer)
     {
         _x402Service = x402Service;
         _dbContext = dbContext;
         _logger = logger;
+        _signer = signer;
     }
 
     /// <summary>
@@ -225,6 +230,124 @@ public class X402Controller : ControllerBase
 
         return Ok(settleResult);
     }
+
+    /// <summary>
+    /// Sign a payment request for use with x402-protected endpoints.
+    /// This endpoint creates a signed EIP-3009 authorization that can be used
+    /// to pay for x402-protected resources.
+    /// </summary>
+    /// <remarks>
+    /// Used by SDKs (Python, JavaScript, etc.) to obtain signed payment payloads.
+    /// The signed payload should be included in the X-PAYMENT header when retrying
+    /// the original request.
+    /// </remarks>
+    [HttpPost("sign")]
+    [ProducesResponseType(typeof(X402SignResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<X402SignResponse>> SignPayment([FromBody] X402SignRequest request)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "Sign request: {Amount} to {Recipient} on {Network} for {Resource}",
+                request.Amount, request.Recipient, request.Network, request.Resource);
+
+            // Validate request
+            if (string.IsNullOrEmpty(request.Recipient) || !request.Recipient.StartsWith("0x"))
+            {
+                return BadRequest(new { error = "Invalid recipient address" });
+            }
+
+            if (string.IsNullOrEmpty(request.Network))
+            {
+                return BadRequest(new { error = "Network is required" });
+            }
+
+            // Get wallet address (payer)
+            var fromAddress = _x402Service.GetPayToAddress();
+
+            // Generate nonce
+            var nonceBytes = RandomNumberGenerator.GetBytes(32);
+            var nonce = "0x" + Convert.ToHexString(nonceBytes).ToLowerInvariant();
+
+            // Calculate validity window (5 minutes)
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var validAfter = now - 60; // 1 minute in the past (for clock skew)
+            var validBefore = now + 300; // 5 minutes in the future
+
+            // Get token contract address for the network
+            var tokenContract = GetTokenContractForNetwork(request.Network);
+
+            // Sign the authorization
+            var signature = await _signer.SignTransferAuthorizationAsync(
+                from: fromAddress,
+                to: request.Recipient,
+                value: request.Amount,
+                validAfter: validAfter,
+                validBefore: validBefore,
+                nonce: nonce,
+                network: request.Network,
+                tokenContract: tokenContract);
+
+            // Build the payment payload
+            var paymentPayload = new X402PaymentPayload
+            {
+                X402Version = 2,
+                Scheme = "exact",
+                Network = request.Network,
+                Payload = new X402EvmPayload
+                {
+                    Signature = signature,
+                    Authorization = new X402Eip3009Authorization
+                    {
+                        From = fromAddress,
+                        To = request.Recipient,
+                        Value = request.Amount,
+                        ValidAfter = validAfter,
+                        ValidBefore = validBefore,
+                        Nonce = nonce
+                    }
+                }
+            };
+
+            // Build payment requirements
+            var paymentRequirements = new X402PaymentRequirement
+            {
+                Scheme = "exact",
+                Network = request.Network,
+                MaxAmountRequired = request.Amount,
+                Resource = request.Resource ?? "/api/x402/sign",
+                PayTo = request.Recipient,
+                Asset = tokenContract
+            };
+
+            _logger.LogInformation("Successfully signed payment for {Resource}", request.Resource);
+
+            return Ok(new X402SignResponse
+            {
+                Success = true,
+                PaymentPayload = paymentPayload,
+                PaymentRequirements = paymentRequirements,
+                ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(validBefore).UtcDateTime
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to sign payment");
+            return BadRequest(new { error = $"Failed to sign payment: {ex.Message}" });
+        }
+    }
+
+    private static string GetTokenContractForNetwork(string network) => network switch
+    {
+        X402Networks.ArcTestnet => "0x3600000000000000000000000000000000000000",
+        X402Networks.ArcMainnet => "0x3600000000000000000000000000000000000000",
+        X402Networks.BaseSepolia => "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        X402Networks.BaseMainnet => "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        X402Networks.EthereumSepolia => "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        X402Networks.EthereumMainnet => "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        _ => "0x3600000000000000000000000000000000000000" // Default to Arc
+    };
 
     /// <summary>
     /// Get payment requirements without triggering 402
