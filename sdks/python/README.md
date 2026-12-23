@@ -129,6 +129,38 @@ async def main():
 asyncio.run(main())
 ```
 
+## LangSmith Integration
+
+Track payments directly in LangSmith alongside your LLM traces:
+
+```bash
+# Enable LangSmith
+export LANGSMITH_API_KEY="lsv2_pt_..."
+export LANGCHAIN_TRACING_V2="true"
+export LANGCHAIN_PROJECT="my-project"
+```
+
+```python
+from agentrails.langchain import X402FetchTool, AgentRailsCallbackHandler
+
+# Callback automatically adds metadata to LangSmith
+handler = AgentRailsCallbackHandler(
+    log_payments=True,
+    track_in_langsmith=True,  # Enable LangSmith metadata
+    budget_limit_usdc=1.0,    # Optional session budget
+)
+
+result = executor.invoke(
+    {"input": "Get paid data"},
+    config={"callbacks": [handler]}
+)
+
+# View in LangSmith UI with metadata:
+#   agentrails.payment = true
+#   agentrails.amount_usdc = 0.001
+#   agentrails.transaction_hash = 0x...
+```
+
 ## Payment Tracking
 
 The `AgentRailsCallbackHandler` tracks all payments made during an agent session:
@@ -138,13 +170,15 @@ from agentrails.langchain import AgentRailsCallbackHandler
 
 handler = AgentRailsCallbackHandler(
     log_payments=True,  # Log to console
+    budget_limit_usdc=0.50,  # Session spending limit
     payment_callback=lambda p: print(f"Payment: {p}"),  # Custom callback
 )
 
 # After running agent...
-print(f"Payments made: {handler.get_payment_count()}")
-print(f"Total spent: ${handler.get_total_spent():.4f}")
-print(f"All payments: {handler.get_payments()}")
+summary = handler.get_session_summary()
+print(f"Payments made: {summary['payment_count']}")
+print(f"Total spent: ${summary['total_spent_usdc']:.4f}")
+print(f"Budget remaining: ${summary['budget_remaining_usdc']:.4f}")
 ```
 
 ## Error Handling
