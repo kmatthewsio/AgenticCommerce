@@ -8,7 +8,7 @@
 
 AgentRails connects any AI agent to payment infrastructure with the budget controls, transaction logging, and compliance that businesses demand.
 
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![Circle](https://img.shields.io/badge/Circle-API-00D395)](https://developers.circle.com/)
 [![Arc](https://img.shields.io/badge/Arc-Blockchain-4A90E2)](https://www.circle.com/en/pressroom/circle-announces-arc)
 [![x402](https://img.shields.io/badge/x402-V2%20Spec-FF6B35)](https://www.x402.org/)
@@ -144,7 +144,7 @@ Works with any AI agent, any framework, any model:
 
 ### Prerequisites
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) (for PostgreSQL)
 - [Circle Developer Account](https://developers.circle.com/)
 
@@ -252,8 +252,8 @@ That's it. Your endpoint now requires $0.01 USDC per request. AgentRails handles
 
 ## Tech Stack
 
-- **Backend:** ASP.NET Core 8.0 / C#
-- **Database:** PostgreSQL 16 + Entity Framework Core 8
+- **Backend:** ASP.NET Core 10.0 / C#
+- **Database:** PostgreSQL 16 + Entity Framework Core 10
 - **Blockchain:** Circle Developer Controlled Wallets + Arc
 - **Payments:** x402 V2 Protocol (EIP-3009/EIP-712)
 - **Crypto:** Nethereum.Signer for ECDSA signatures
@@ -321,15 +321,29 @@ For regulated industries requiring advanced governance:
 
 ## Roadmap
 
+### Completed
 - [x] Core orchestration infrastructure
 - [x] x402 V2 protocol implementation
 - [x] Circle/Arc blockchain integration
-- [x] Multi-network support
+- [x] Multi-network support (Arc, Base, Ethereum)
 - [x] Enterprise policy engine
 - [x] Multi-tenant architecture
+- [x] EIP-3009 gasless payments
+
+### In Progress
 - [ ] Fiat on/off ramps
+- [ ] SDK for popular languages (Python, JavaScript, Go)
 - [ ] Additional blockchain networks
-- [ ] SDK for popular languages
+
+### Tokenization (Future)
+> *"Tokenization promises to pour trillions in dormant real-world assets into this same velocity machine."* — Jordi Visser
+
+- [ ] **Multi-token payments** — Accept any ERC-20, not just USDC
+- [ ] **Token swaps** — Automatic conversion during x402 settlement
+- [ ] **RWA integration** — Agents purchase fractional tokenized assets
+- [ ] **Tokenized invoices** — B2B settlement with tokenized receivables
+- [ ] **Collateralized payments** — Use tokenized assets as payment collateral
+- [ ] **Yield-bearing settlements** — Auto-sweep to tokenized money markets
 
 ## Contributing
 
