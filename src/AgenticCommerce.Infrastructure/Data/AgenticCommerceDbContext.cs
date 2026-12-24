@@ -29,6 +29,10 @@ public class AgenticCommerceDbContext : DbContext
     // Trust layer
     public DbSet<ServiceRegistryEntity> ServiceRegistry => Set<ServiceRegistryEntity>();
 
+    // Multi-Agent Orchestration
+    public DbSet<OrchestrationEntity> Orchestrations => Set<OrchestrationEntity>();
+    public DbSet<WorkerExecutionEntity> WorkerExecutions => Set<WorkerExecutionEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -176,6 +180,34 @@ public class AgenticCommerceDbContext : DbContext
             entity.HasIndex(e => e.OwnerWallet);
             entity.HasIndex(e => e.Verified);
             entity.HasIndex(e => e.CreatedAt);
+        });
+
+        // Multi-Agent Orchestration
+        modelBuilder.Entity<OrchestrationEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.OrganizationId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.CreatedAt);
+            entity.HasIndex(e => e.TraceId);
+
+            entity.HasOne(e => e.Organization)
+                .WithMany()
+                .HasForeignKey(e => e.OrganizationId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasMany(e => e.WorkerExecutions)
+                .WithOne(e => e.Orchestration)
+                .HasForeignKey(e => e.OrchestrationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WorkerExecutionEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.OrchestrationId);
+            entity.HasIndex(e => e.WorkerType);
+            entity.HasIndex(e => e.Status);
         });
     }
 }

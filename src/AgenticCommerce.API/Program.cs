@@ -165,6 +165,11 @@ builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IArcClient, ArcClient>();
 builder.Services.AddScoped<IAgentService, AgentService>();
 
+// ========================================
+// MULTI-AGENT ORCHESTRATION
+// ========================================
+builder.Services.AddMultiAgentOrchestration(builder.Configuration);
+
 // X402 Payment Services
 builder.Services.AddSingleton<IX402PaymentService, X402PaymentService>();
 builder.Services.AddX402Payments();

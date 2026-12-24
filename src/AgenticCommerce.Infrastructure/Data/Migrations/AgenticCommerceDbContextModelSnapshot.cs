@@ -17,7 +17,7 @@ namespace AgenticCommerce.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -237,6 +237,83 @@ namespace AgenticCommerce.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("gumroad_purchases");
+                });
+
+            modelBuilder.Entity("AgenticCommerce.Core.Models.OrchestrationEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DecomposedTasksJson")
+                        .HasColumnType("text")
+                        .HasColumnName("decomposed_tasks");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("error_message");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("OriginalTask")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("original_task");
+
+                    b.Property<decimal>("RemainingBudget")
+                        .IsConcurrencyToken()
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("remaining_budget");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("text")
+                        .HasColumnName("result");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalBudget")
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("total_budget");
+
+                    b.Property<decimal>("TotalSpent")
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("total_spent");
+
+                    b.Property<Guid?>("TraceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trace_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TraceId");
+
+                    b.ToTable("orchestrations");
                 });
 
             modelBuilder.Entity("AgenticCommerce.Core.Models.Organization", b =>
@@ -677,6 +754,86 @@ namespace AgenticCommerce.Infrastructure.Data.Migrations
                     b.ToTable("users");
                 });
 
+            modelBuilder.Entity("AgenticCommerce.Core.Models.WorkerExecutionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AllocatedBudget")
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("allocated_budget");
+
+                    b.Property<decimal>("AmountSpent")
+                        .HasColumnType("decimal(18,8)")
+                        .HasColumnName("amount_spent");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("error_message");
+
+                    b.Property<int>("ExecutionOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("execution_order");
+
+                    b.Property<string>("OrchestrationId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("orchestration_id");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("text")
+                        .HasColumnName("result");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subtask")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("subtask");
+
+                    b.Property<Guid?>("TraceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trace_id");
+
+                    b.Property<string>("WorkerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("worker_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrchestrationId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("WorkerType");
+
+                    b.ToTable("worker_executions");
+                });
+
             modelBuilder.Entity("AgenticCommerce.Core.Models.X402PaymentEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -843,6 +1000,16 @@ namespace AgenticCommerce.Infrastructure.Data.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("AgenticCommerce.Core.Models.OrchestrationEntity", b =>
+                {
+                    b.HasOne("AgenticCommerce.Core.Models.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("AgenticCommerce.Core.Models.PasswordResetToken", b =>
                 {
                     b.HasOne("AgenticCommerce.Core.Models.User", "User")
@@ -920,9 +1087,25 @@ namespace AgenticCommerce.Infrastructure.Data.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("AgenticCommerce.Core.Models.WorkerExecutionEntity", b =>
+                {
+                    b.HasOne("AgenticCommerce.Core.Models.OrchestrationEntity", "Orchestration")
+                        .WithMany("WorkerExecutions")
+                        .HasForeignKey("OrchestrationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Orchestration");
+                });
+
             modelBuilder.Entity("AgenticCommerce.Core.Models.AgentEntity", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("AgenticCommerce.Core.Models.OrchestrationEntity", b =>
+                {
+                    b.Navigation("WorkerExecutions");
                 });
 
             modelBuilder.Entity("AgenticCommerce.Core.Models.Organization", b =>
