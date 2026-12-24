@@ -3,62 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Where Leverage Goes When Machines Can Think | AgentRails</title>
+    <title>Where Leverage Goes When Machines Can Think - AgentRails</title>
     <meta name="description" content="Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?">
+    <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
     <meta property="og:title" content="Where Leverage Goes When Machines Can Think">
     <meta property="og:description" content="Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.agentrails.io/blog/where-leverage-goes-when-machines-can-think">
+    <meta property="og:image" content="https://www.agentrails.io/og-image.png">
     <meta property="og:site_name" content="AgentRails">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Where Leverage Goes When Machines Can Think">
     <meta name="twitter:description" content="Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?">
+    <meta name="twitter:image" content="https://www.agentrails.io/og-image.png">
 
-    <!-- Canonical URL -->
     <link rel="canonical" href="https://www.agentrails.io/blog/where-leverage-goes-when-machines-can-think">
-
-    <!-- Structured Data -->
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": "Where Leverage Goes When Machines Can Think",
-        "description": "Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?",
-        "datePublished": "2026-12-24",
-        "author": {
-            "@type": "Organization",
-            "name": "AgentRails"
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Where Leverage Goes When Machines Can Think",
+          "datePublished": "2026-12-24",
+          "author": { "@type": "Organization", "name": "AgentRails" },
+          "publisher": { "@type": "Organization", "name": "AgentRails", "url": "https://www.agentrails.io" },
+          "mainEntityOfPage": "https://www.agentrails.io/blog/where-leverage-goes-when-machines-can-think"
         },
-        "publisher": {
-            "@type": "Organization",
-            "name": "AgentRails",
-            "url": "https://www.agentrails.io"
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.agentrails.io/" },
+            { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.agentrails.io/blog/" },
+            { "@type": "ListItem", "position": 3, "name": "Where Leverage Goes When Machines Can Think", "item": "https://www.agentrails.io/blog/where-leverage-goes-when-machines-can-think" }
+          ]
         }
+      ]
     }
     </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        },
+                        surface: {
+                            50: '#fafafa',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    typography: {
+                        DEFAULT: {
+                            css: {
+                                maxWidth: 'none',
+                                color: '#374151',
+                                h2: {
+                                    fontWeight: '600',
+                                    marginTop: '2em',
+                                    marginBottom: '1em',
+                                },
+                                h3: {
+                                    fontWeight: '600',
+                                    marginTop: '1.5em',
+                                    marginBottom: '0.5em',
+                                },
+                                blockquote: {
+                                    borderLeftColor: '#6366f1',
+                                    backgroundColor: '#eef2ff',
+                                    padding: '1rem',
+                                    borderRadius: '0.5rem',
+                                    fontStyle: 'normal',
+                                },
+                                'blockquote p:first-of-type::before': {
+                                    content: 'none',
+                                },
+                                'blockquote p:last-of-type::after': {
+                                    content: 'none',
+                                },
+                                pre: {
+                                    backgroundColor: '#1f2937',
+                                    color: '#e5e7eb',
+                                    borderRadius: '0.75rem',
+                                    padding: '1.25rem',
+                                    overflowX: 'auto',
+                                },
+                                code: {
+                                    backgroundColor: '#f3f4f6',
+                                    padding: '0.2em 0.4em',
+                                    borderRadius: '0.25rem',
+                                    fontSize: '0.875em',
+                                    fontWeight: '500',
+                                },
+                                'pre code': {
+                                    backgroundColor: 'transparent',
+                                    padding: '0',
+                                    fontSize: '0.875em',
+                                },
+                                table: {
+                                    fontSize: '0.9em',
+                                },
+                                'thead th': {
+                                    fontWeight: '600',
+                                    borderBottomWidth: '2px',
+                                },
+                            },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Tailwind Typography -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Vercel Analytics -->
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body class="bg-white text-gray-900">
+<body class="bg-surface-50 font-sans text-gray-900 antialiased">
+
     <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-b border-gray-100 z-50">
-        <div class="max-w-6xl mx-auto px-6 py-4">
-            <div class="flex items-center justify-between">
-                <a href="/" class="text-xl font-bold text-gray-900">AgentRails</a>
-                <div class="flex items-center gap-8">
-                    <a href="/docs" class="text-gray-600 hover:text-gray-900">Docs</a>
-                    <a href="/blog" class="text-gray-600 hover:text-gray-900">Blog</a>
-                    <a href="https://api.agentrails.io/swagger" class="text-gray-600 hover:text-gray-900">API</a>
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-cyan-500 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-semibold text-lg">AgentRails</span>
+                </a>
+
+                <div class="flex items-center gap-6">
+                    <a href="/blog/" class="text-primary-600 font-medium">Blog</a>
+                    <a href="/docs" class="text-gray-600 hover:text-gray-900 transition">Docs</a>
+                    <a href="https://sandbox.agentrails.io" target="_blank" class="px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition">
+                        Try Sandbox
+                    </a>
                 </div>
             </div>
         </div>
@@ -66,21 +166,31 @@
 
     <!-- Article -->
     <article class="pt-24 pb-16">
-        <header class="max-w-3xl mx-auto px-6 mb-12">
-            <time datetime="2026-12-24" class="text-sm text-gray-500">December 24, 2026</time>
-            <h1 class="text-4xl md:text-5xl font-bold mt-2 mb-6 leading-tight">Where Leverage Goes When Machines Can Think</h1>
-            <p class="text-xl text-gray-600">Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?</p>
+        <header class="bg-white border-b border-gray-100 py-12">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6">
+                <div class="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                    <time datetime="2026-12-24">December 24, 2026</time>
+                    <span>&middot;</span>
+                    <span>12 min read</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-bold mb-6 leading-tight">
+                    Where Leverage Goes When Machines Can Think
+                </h1>
+                <p class="text-xl text-gray-600">
+                    Everyone is watching AI replace human intelligence. Almost no one is asking: who builds the payment rails for the machine economy?
+                </p>
+            </div>
         </header>
 
-        <div class="max-w-3xl mx-auto px-6 prose prose-lg max-w-none">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-12 prose prose-lg">
 
             <p>Jordi Visser recently wrote something that has been sitting with me.</p>
 
-            <p>He argued that AI is conducting price discovery on cognitive work. The PowerPoint that once took four hours now takes four minutes. The research report that required weeks of analyst time can be generated before lunch. The appearance of effort—polish, complexity, professional formatting—is becoming cheap.</p>
+            <p>He argued that AI is conducting price discovery on cognitive work. The PowerPoint that once took four hours now takes four minutes. The research report that required weeks of analyst time can be generated before lunch. The appearance of effort&mdash;polish, complexity, professional formatting&mdash;is becoming cheap.</p>
 
             <p>That observation seems obviously true. But there is a question underneath it that almost no one is asking.</p>
 
-            <p>When machines can think, what happens when they need to pay?</p>
+            <p><strong>When machines can think, what happens when they need to pay?</strong></p>
 
             <h2>The Obvious Play and the Asymmetric One</h2>
 
@@ -90,7 +200,7 @@
 
             <p>Those plays are probably correct. They are also crowded.</p>
 
-            <p>The asymmetric question is different. If intelligence becomes abundant—if cognitive work gets repriced the way Visser describes—then what becomes the new bottleneck?</p>
+            <p>The asymmetric question is different. If intelligence becomes abundant&mdash;if cognitive work gets repriced the way Visser describes&mdash;then what becomes the new bottleneck?</p>
 
             <p>I think the answer is economic agency.</p>
 
@@ -108,7 +218,7 @@
 
             <p>The bottleneck is not intelligence. The bottleneck is economic.</p>
 
-            <p>We built payment rails for humans. Cards, banks, ACH transfers, Venmo, PayPal—all designed around human identity, human authorization, human timescales. None of it works for machines transacting with other machines at machine speed.</p>
+            <p>We built payment rails for humans. Cards, banks, ACH transfers, Venmo, PayPal&mdash;all designed around human identity, human authorization, human timescales. None of it works for machines transacting with other machines at machine speed.</p>
 
             <h2>Jevons Paradox for Agents</h2>
 
@@ -118,7 +228,7 @@
 
             <p>But there is a corollary that matters here.</p>
 
-            <p>When agents can pay other agents, we get compounding automation.</p>
+            <p><strong>When agents can pay other agents, we get compounding automation.</strong></p>
 
             <p>A research agent that needs specialized data can pay a data agent. That data agent can pay a source verification agent. The verification agent can pay for access to primary documents. Each agent in the chain operates autonomously, transacting at machine speed, without human intervention at every step.</p>
 
@@ -138,9 +248,9 @@
 
             <p>A wallet address accumulates history. Transactions are verifiable. Payment authorizations can be cryptographically signed using standards like EIP-3009. An agent's economic behavior becomes auditable in a way that human behavior rarely is.</p>
 
-            <p>The agent's wallet history becomes its résumé.</p>
+            <p>The agent's wallet history becomes its r&eacute;sum&eacute;.</p>
 
-            <p>That is a fundamentally different trust model. Instead of inferring trustworthiness from credentials or appearance, you can verify behavior directly. The agent that has completed thousands of successful transactions, that has consistently paid its counterparties, that has never attempted to repudiate a commitment—that agent earns trust through demonstrated action rather than claimed expertise.</p>
+            <p>That is a fundamentally different trust model. Instead of inferring trustworthiness from credentials or appearance, you can verify behavior directly. The agent that has completed thousands of successful transactions, that has consistently paid its counterparties, that has never attempted to repudiate a commitment&mdash;that agent earns trust through demonstrated action rather than claimed expertise.</p>
 
             <h2>The Toll Moves Again</h2>
 
@@ -148,9 +258,9 @@
 
             <p>I think there is another migration coming.</p>
 
-            <p>In the machine economy, value will increasingly come from authorizing economic action.</p>
+            <p><strong>In the machine economy, value will increasingly come from authorizing economic action.</strong></p>
 
-            <p>The cognitive work gets cheap. The agents can research, analyze, and decide. What they need is the ability to act economically—to commit resources, pay for services, engage in commerce.</p>
+            <p>The cognitive work gets cheap. The agents can research, analyze, and decide. What they need is the ability to act economically&mdash;to commit resources, pay for services, engage in commerce.</p>
 
             <p>That is a different kind of scarcity. It is not about intelligence. It is about agency.</p>
 
@@ -180,7 +290,7 @@
 
             <p>The leverage is not primarily in building smarter models. That is important work, but it is also crowded, capital-intensive, and subject to rapid commoditization. Today's breakthrough model is tomorrow's baseline.</p>
 
-            <p>The leverage is in building the tollbooths between the models.</p>
+            <p><strong>The leverage is in building the tollbooths between the models.</strong></p>
 
             <p>When every company has access to capable AI, the differentiation moves elsewhere. When every agent can think, the question becomes which agents can act. When intelligence becomes abundant, economic agency becomes the constraint.</p>
 
@@ -206,7 +316,7 @@
 
             <p>When being intelligent is no longer enough to differentiate a system, you have to be able to act. The agent that can only think is limited. The agent that can think and transact is capable of compounding autonomous behavior.</p>
 
-            <p>The infrastructure that enables that transition—from thinking to acting, from intelligence to agency—is not yet built.</p>
+            <p>The infrastructure that enables that transition&mdash;from thinking to acting, from intelligence to agency&mdash;is not yet built.</p>
 
             <p>That is where the leverage is moving.</p>
 
@@ -215,14 +325,33 @@
         </div>
     </article>
 
+    <!-- More Articles -->
+    <section class="py-12 bg-white border-t border-gray-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <h2 class="text-2xl font-bold mb-8">More Articles</h2>
+            <div class="space-y-6">
+                <a href="/blog/fast-brain-slow-money" class="block p-4 rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-md transition">
+                    <div class="text-sm text-gray-500 mb-1">February 28, 2026</div>
+                    <div class="font-semibold text-gray-900">AI Is a Fast Brain Running on Slow Money</div>
+                </a>
+                <a href="/blog/govern-agent-spending" class="block p-4 rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-md transition">
+                    <div class="text-sm text-gray-500 mb-1">February 28, 2026</div>
+                    <div class="font-semibold text-gray-900">Why Your AI Agents Need a Payment Policy Engine</div>
+                </a>
+                <a href="/blog/the-missing-layer-in-every-agi-forecast" class="block p-4 rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-md transition">
+                    <div class="text-sm text-gray-500 mb-1">February 12, 2026</div>
+                    <div class="font-semibold text-gray-900">The Missing Layer in Every AGI Forecast</div>
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
-    <footer class="border-t border-gray-100 py-12">
-        <div class="max-w-6xl mx-auto px-6 text-center text-gray-500">
-            <p>&copy; 2026 AgentRails. The payment layer for autonomous AI agents.</p>
+    <footer class="py-8 border-t border-gray-200 bg-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center text-sm text-gray-500">
+            <p>&copy; 2026 AgentRails. All rights reserved.</p>
         </div>
     </footer>
 
-    <!-- Vercel Analytics -->
-    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
