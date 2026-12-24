@@ -1,15 +1,19 @@
 ﻿using AgenticCommerce.Core.Interfaces;
 using AgenticCommerce.Core.Models;
 using AgenticCommerce.Infrastructure.Data;
+using AgenticCommerce.Infrastructure.Observability;
 using AgenticCommerce.Infrastructure.Payments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
 using System.Text.Json;
+
+#pragma warning disable SKEXP0001 // IAutoFunctionInvocationFilter is for evaluation purposes
 
 namespace AgenticCommerce.Infrastructure.Agents;
 
@@ -20,6 +24,7 @@ public class AgentService : IAgentService
     private readonly AIOptions _aiOptions;
     private readonly Kernel? _kernel;
     private readonly AgenticCommerceDbContext _dbContext;
+    private readonly ILangSmithTracingService _tracingService;
 
     public AgentService(
         IArcClient arcClient,
@@ -28,12 +33,16 @@ public class AgentService : IAgentService
         ILoggerFactory loggerFactory,
         AgenticCommerceDbContext dbContext,
         IConfiguration configuration,
-        X402Client x402Client)
+        X402Client x402Client,
+        ILangSmithTracingService tracingService,
+        LangSmithFunctionFilter functionFilter,
+        LangSmithAutoFunctionFilter autoFunctionFilter)
     {
         _arcClient = arcClient;
         _logger = logger;
         _aiOptions = aiOptions.Value;
         _dbContext = dbContext;
+        _tracingService = tracingService;
 
         // Initialize Semantic Kernel if API key is configured
         if (!string.IsNullOrEmpty(_aiOptions.OpenAIApiKey))
@@ -43,6 +52,10 @@ public class AgentService : IAgentService
             builder.AddOpenAIChatCompletion(
                 modelId: _aiOptions.OpenAIModel!,
                 apiKey: _aiOptions.OpenAIApiKey!);
+
+            // Add LangSmith tracing filters
+            builder.Services.AddSingleton<IFunctionInvocationFilter>(functionFilter);
+            builder.Services.AddSingleton<IAutoFunctionInvocationFilter>(autoFunctionFilter);
 
             // Add payment plugin
             builder.Plugins.AddFromObject(
@@ -72,7 +85,8 @@ public class AgentService : IAgentService
                 new HttpPlugin(
                     x402Client,
                     loggerFactory.CreateLogger<HttpPlugin>(),
-                    baseUrl),
+                    baseUrl,
+                    tracingService),
                 "Http");
 
             _kernel = builder.Build();
@@ -170,6 +184,21 @@ public class AgentService : IAgentService
         agentEntity.LastActiveAt = startTime;
         await _dbContext.SaveChangesAsync();
 
+        // Start LangSmith trace for this agent run
+        var traceRunId = await _tracingService.StartAgentRunAsync(
+            agentId: agentId,
+            agentName: agent.Name,
+            task: task,
+            metadata: new Dictionary<string, object>
+            {
+                ["budget"] = agent.CurrentBalance,
+                ["capabilities"] = string.Join(",", agent.Capabilities),
+                ["wallet"] = agent.WalletAddress ?? ""
+            });
+
+        // Set trace context for child spans (LLM calls, function invocations)
+        using var traceScope = LangSmithTraceContext.BeginScope(traceRunId, agentId);
+
         try
         {
             _logger.LogInformation("Agent {AgentId} starting task: {Task}", agentId, task);
@@ -208,6 +237,13 @@ public class AgentService : IAgentService
 
             await _dbContext.SaveChangesAsync();
 
+            // Complete LangSmith trace with success
+            await _tracingService.CompleteAgentRunAsync(
+                traceRunId,
+                execution.result,
+                execution.transactionIds,
+                execution.amountSpent);
+
             return new AgentRunResult
             {
                 Success = true,
@@ -225,6 +261,9 @@ public class AgentService : IAgentService
             await _dbContext.SaveChangesAsync();
 
             _logger.LogError(ex, "Agent {AgentId} task failed", agentId);
+
+            // Record failure in LangSmith
+            await _tracingService.FailAgentRunAsync(traceRunId, ex.Message);
 
             return new AgentRunResult
             {
@@ -506,10 +545,46 @@ Be autonomous, be smart, stay within budget.";
 
         _logger.LogInformation("Agent executing task with AI: {Task}", task);
 
-        var response = await chatCompletion.GetChatMessageContentAsync(
-            chatHistory,
-            executionSettings,
-            _kernel);
+        // Track LLM call in LangSmith
+        var messages = chatHistory.Select(m => (m.Role.ToString(), m.Content ?? "")).ToList();
+        var llmRunId = await _tracingService.StartLlmCallAsync(
+            parentRunId: LangSmithTraceContext.CurrentRunId,
+            modelId: _aiOptions.OpenAIModel ?? "gpt-4o",
+            messages: messages,
+            temperature: 0.7,
+            maxTokens: 2000);
+
+        ChatMessageContent response;
+        try
+        {
+            response = await chatCompletion.GetChatMessageContentAsync(
+                chatHistory,
+                executionSettings,
+                _kernel);
+
+            var responseContent = response.Content ?? "No response generated";
+
+            // Extract token usage if available
+            int? inputTokens = null;
+            int? outputTokens = null;
+            if (response.Metadata?.TryGetValue("Usage", out var usageObj) == true && usageObj != null)
+            {
+                // OpenAI returns usage as dynamic object with CompletionTokens and PromptTokens
+                var usageJson = System.Text.Json.JsonSerializer.Serialize(usageObj);
+                using var doc = System.Text.Json.JsonDocument.Parse(usageJson);
+                if (doc.RootElement.TryGetProperty("PromptTokens", out var promptTokens))
+                    inputTokens = promptTokens.GetInt32();
+                if (doc.RootElement.TryGetProperty("CompletionTokens", out var completionTokens))
+                    outputTokens = completionTokens.GetInt32();
+            }
+
+            await _tracingService.CompleteLlmCallAsync(llmRunId, responseContent, inputTokens, outputTokens);
+        }
+        catch (Exception ex)
+        {
+            await _tracingService.FailLlmCallAsync(llmRunId, ex.Message);
+            throw;
+        }
 
         var result = response.Content ?? "No response generated";
 

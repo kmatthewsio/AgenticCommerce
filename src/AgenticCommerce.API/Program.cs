@@ -6,6 +6,7 @@ using AgenticCommerce.Infrastructure.Blockchain;
 using AgenticCommerce.Infrastructure.Data;
 using AgenticCommerce.Infrastructure.Email;
 using AgenticCommerce.Infrastructure.Gumroad;
+using AgenticCommerce.Infrastructure.Observability;
 using AgenticCommerce.Infrastructure.Payments;
 using AgenticCommerce.Infrastructure.Trust;
 using AgenticCommerce.Infrastructure.Billing;
@@ -151,6 +152,11 @@ builder.Services.Configure<AIOptions>(options =>
     options.OpenAIApiKey = builder.Configuration["OpenAI:ApiKey"];
     options.OpenAIModel = builder.Configuration["OpenAI:Model"] ?? "gpt-4o";
 });
+
+// ========================================
+// CONFIGURE LANGSMITH TRACING
+// ========================================
+builder.Services.AddLangSmithTracing(builder.Configuration);
 
 // ========================================
 // CORE SERVICES (No Auth for Sandbox)

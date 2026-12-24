@@ -2,6 +2,7 @@ using AgenticCommerce.Core.Interfaces;
 using AgenticCommerce.Core.Models;
 using AgenticCommerce.Infrastructure.Agents;
 using AgenticCommerce.Infrastructure.Data;
+using AgenticCommerce.Infrastructure.Observability;
 using AgenticCommerce.Infrastructure.Payments;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,19 @@ public class AgentServiceTests : IDisposable
             signerMock.Object,
             x402LoggerMock.Object);
 
+        // Create mock LangSmith tracing service (disabled for tests)
+        var tracingServiceMock = new Mock<ILangSmithTracingService>();
+        tracingServiceMock.Setup(x => x.IsEnabled).Returns(false);
+        tracingServiceMock.Setup(x => x.StartAgentRunAsync(
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Dictionary<string, object>?>()))
+            .ReturnsAsync(Guid.NewGuid());
+        tracingServiceMock.Setup(x => x.StartLlmCallAsync(
+            It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<IEnumerable<(string, string)>>(), It.IsAny<double?>(), It.IsAny<int?>()))
+            .ReturnsAsync(Guid.NewGuid());
+
+        var functionFilter = new LangSmithFunctionFilter(tracingServiceMock.Object);
+        var autoFunctionFilter = new LangSmithAutoFunctionFilter(tracingServiceMock.Object);
+
         _service = new AgentService(
             _arcClientMock.Object,
             _loggerMock.Object,
@@ -65,7 +79,10 @@ public class AgentServiceTests : IDisposable
             _loggerFactoryMock.Object,
             _dbContext,
             _configurationMock.Object,
-            x402Client);
+            x402Client,
+            tracingServiceMock.Object,
+            functionFilter,
+            autoFunctionFilter);
     }
 
     public void Dispose()

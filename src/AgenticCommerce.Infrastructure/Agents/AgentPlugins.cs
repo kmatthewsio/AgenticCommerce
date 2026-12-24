@@ -1,5 +1,6 @@
 ﻿using AgenticCommerce.Core.Interfaces;
 using AgenticCommerce.Core.Models;
+using AgenticCommerce.Infrastructure.Observability;
 using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using System.ComponentModel;
@@ -197,15 +198,18 @@ public class HttpPlugin
     private readonly Payments.X402Client _x402Client;
     private readonly ILogger<HttpPlugin> _logger;
     private readonly string _baseUrl;
+    private readonly ILangSmithTracingService _tracingService;
 
     public HttpPlugin(
         Payments.X402Client x402Client,
         ILogger<HttpPlugin> logger,
-        string baseUrl)
+        string baseUrl,
+        ILangSmithTracingService tracingService)
     {
         _x402Client = x402Client;
         _logger = logger;
         _baseUrl = baseUrl;
+        _tracingService = tracingService;
     }
 
     [KernelFunction, Description("Make HTTP GET request with automatic x402 payment. If the API requires payment (402), it will automatically sign and pay using EIP-3009, then retry. Pass your budget limit in USDC.")]
@@ -226,6 +230,15 @@ public class HttpPlugin
             {
                 _logger.LogInformation("Auto-pay successful: {Amount} USDC, TX: {TxHash}",
                     response.AmountPaidUsdc, response.TransactionHash);
+
+                // Record payment in LangSmith trace
+                await _tracingService.RecordPaymentAsync(
+                    parentRunId: LangSmithTraceContext.CurrentRunId,
+                    transactionHash: response.TransactionHash ?? "unknown",
+                    amountUsdc: response.AmountPaidUsdc,
+                    network: "eip155:5042002", // Arc testnet
+                    recipient: url);
+
                 return $"[PAID {response.AmountPaidUsdc} USDC | TX: {response.TransactionHash}]\n\n{result}";
             }
             return result;
