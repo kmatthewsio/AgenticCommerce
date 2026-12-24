@@ -28,7 +28,13 @@
     <loc>https://www.agentrails.io/blog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-06-15</lastmod>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.agentrails.io/blog/where-leverage-goes-when-machines-can-think</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://www.agentrails.io/blog/fast-brain-slow-money</loc>
